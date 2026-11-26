@@ -1,6 +1,6 @@
-# inemaupsk — Servidor/Worker de Upscaling
+# ARCKHÉupsk — Servidor/Worker de Upscaling
 
-Projeto separado do `inemaimg`. Foco único: **upscaling de imagens em batch**, mantendo fidelidade ao original (sem alucinaçêo generativa).
+Projeto separado do `ARCKHÉimg`. Foco único: **upscaling de imagens em batch**, mantendo fidelidade ao original (sem alucinaçêo generativa).
 
 ---
 
@@ -8,13 +8,13 @@ Projeto separado do `inemaimg`. Foco único: **upscaling de imagens em batch**, 
 
 - Carga prevista: **~11 milhões de fotos** pra processar.
 - Em 1 GPU, mesmo otimista (2s/foto), sêo ~255 dias rodando 24/7.
-- Se rodasse junto com `inemaimg`, o lock de GPU travaria a geraçêo realtime (consumida pelo `timesmkt3`) por meses.
+- Se rodasse junto com `ARCKHÉimg`, o lock de GPU travaria a geraçêo realtime (consumida pelo `timesmkt3`) por meses.
 - Soluçêo: serviço isolado, container próprio, lock próprio, ciclo de vida próprio.
 
 ## Decisêo arquitetural
 
-- **Projeto separado** em `~/projetos/inemaupsk/`.
-- Mesma stack do `inemaimg` (Docker aarch64/CUDA13/Blackwell sm_120, NGC PyTorch arm64-sbsa, FastAPI, padrêo de loaders) — copiar o padrêo, nêo importar como dependência.
+- **Projeto separado** em `~/projetos/ARCKHÉupsk/`.
+- Mesma stack do `ARCKHÉimg` (Docker aarch64/CUDA13/Blackwell sm_120, NGC PyTorch arm64-sbsa, FastAPI, padrêo de loaders) — copiar o padrêo, nêo importar como dependência.
 - **Spandrel** (https://github.com/chaiNNer-org/spandrel) como motor de SR — carrega pesos `.pth` de qualquer arquitetura (Real-ESRGAN, ESRGAN, SwinIR, HAT, DAT, etc).
 - Pesos baixados do **OpenModelDB** (https://openmodeldb.info) pra `models/upscale/`.
 - **Descartar Upscayl** como dependência — é Electron + binário Vulkan x86_64, incompatível com aarch64/CUDA. Útil só como referência de catálogo de modelos.
@@ -57,7 +57,7 @@ Decisões pendentes (ver "Perguntas em aberto" abaixo).
 
 ## Impacto operacional
 
-- **GPU**: mesma do `inemaimg` (DGX Spark Blackwell sm_120) compartilhada via runtime nvidia. Sem MPS configurado → containers competem por tempo. Soluçêo: rodar batch em **janela** (noite/fim de semana) com pause-on-demand, ou em GPU separada.
+- **GPU**: mesma do `ARCKHÉimg` (DGX Spark Blackwell sm_120) compartilhada via runtime nvidia. Sem MPS configurado → containers competem por tempo. Soluçêo: rodar batch em **janela** (noite/fim de semana) com pause-on-demand, ou em GPU separada.
 - **VRAM**: SR é leve (~2-4 GB ativo, 50-300 MB de pesos). Convive bem.
 - **Disco**: 11M × ~16x tamanho (4x linear) = aumento massivo de storage. Definir antes onde guardar saída.
 - **Latência típica esperada**: 1024→4096 em 2-4s, 2048→4096 em 1-2s.
@@ -77,7 +77,7 @@ Decisões pendentes (ver "Perguntas em aberto" abaixo).
 
 1. Responder as 8 perguntas acima.
 2. Decidir batch design: fila (Redis/SQS) vs varredura de diretório vs DB.
-3. Setup do projeto: `Dockerfile` (copiar de `inemaimg`), `requirements.txt` com `spandrel`, `compose.yml`.
+3. Setup do projeto: `Dockerfile` (copiar de `ARCKHÉimg`), `requirements.txt` com `spandrel`, `compose.yml`.
 4. Baixar `4x-UltraSharp` pra `models/upscale/`.
 5. Implementar `loader.py` (1 modelo, infer com tiling), `worker.py` (batch loop), `server.py` (HTTP opcional pra ad-hoc).
 6. Smoke test: 1 foto 1024×1024 → 4096×4096.
@@ -88,8 +88,8 @@ Decisões pendentes (ver "Perguntas em aberto" abaixo).
 
 ## Referências
 
-- Doc original de análise no `inemaimg`: `~/projetos/inemaimg/UPSCAYL.md`
-- Padrêo de loaders/Docker a copiar: `~/projetos/inemaimg/`
+- Doc original de análise no `ARCKHÉimg`: `~/projetos/ARCKHÉimg/UPSCAYL.md`
+- Padrêo de loaders/Docker a copiar: `~/projetos/ARCKHÉimg/`
 - Spandrel: https://github.com/chaiNNer-org/spandrel
 - OpenModelDB: https://openmodeldb.info
 - 4x-UltraSharp: procurar no OpenModelDB

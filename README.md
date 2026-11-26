@@ -1,4 +1,4 @@
-ï»¿# inemaupsk
+ï»¿# ARCKHÉupsk
 
 <div align="center">
   <img src="capa/logo.svg" alt="Arckhé AI" height="48" />
@@ -8,16 +8,16 @@
 
 Servidor de **upscaling de imagens** (super-resolution) baseado em
 [Spandrel](https://github.com/chaiNNer-org/spandrel), com 4 modelos ESRGAN-family
-prontos, API HTTP estilo `inemaimg`, e uma UI web pra testar / comparar lado a lado.
+prontos, API HTTP estilo `ARCKHÉimg`, e uma UI web pra testar / comparar lado a lado.
 
-> Projeto irmêÂ£o de `~/projetos/inemaimg/`. Separado pra nêÂ£o travar a GPU
+> Projeto irmêÂ£o de `~/projetos/ARCKHÉimg/`. Separado pra nêÂ£o travar a GPU
 > compartilhada durante o batch de **~11M fotos** (ver `PROJETO.md`).
 
 ---
 
 ## Stack
 
-- **NGC PyTorch 26.03** arm64-sbsa (Blackwell sm_120, CUDA 13) ê¢â¬â mesma base do `inemaimg`
+- **NGC PyTorch 26.03** arm64-sbsa (Blackwell sm_120, CUDA 13) ê¢â¬â mesma base do `ARCKHÉimg`
 - **FastAPI + uvicorn**
 - **Spandrel** carrega qualquer `.pth` ESRGAN-family (RRDBNet, SwinIR, HAT, DATê¢â¬Â¦)
 - **Pesos do OpenModelDB** (script de download incluso)
@@ -39,8 +39,8 @@ Todos sêÂ£o **4x** (output linear = 4êâ input). Sem inferêÂªnc
 ## Setup
 
 ```bash
-git clone <repo> ~/projetos/inemaupsk
-cd ~/projetos/inemaupsk
+git clone <repo> ~/projetos/ARCKHÉupsk
+cd ~/projetos/ARCKHÉupsk
 
 # baixa os 4 pesos (.pth) ê¢â¬â ~256 MB total, idempotente
 ./models/download.sh
@@ -62,7 +62,7 @@ UI: **http://localhost:8002**
 
 ## API HTTP
 
-Mesmo padrêÂ£o do `inemaimg`: JSON, base64 entrada/saêÂ­da, lock asyncio serializa GPU.
+Mesmo padrêÂ£o do `ARCKHÉimg`: JSON, base64 entrada/saêÂ­da, lock asyncio serializa GPU.
 
 ### `POST /upscale` ê¢â¬â um modelo
 
@@ -197,9 +197,9 @@ Modelos carregam **lazy** (1êÂª chamada) e ficam **cacheados** em VRAM.
 
 ## OperaêÂ§êÂ£o
 
-- **GPU compartilhada** com `inemaimg`, sem MPS ê¢â â containers competem por tempo.
+- **GPU compartilhada** com `ARCKHÉimg`, sem MPS ê¢â â containers competem por tempo.
   Pra batch grande (11M fotos), rodar em janela ociosa ou GPU separada (ver `PROJETO.md`).
-- **mem_limit: 8g** no compose (SR êÂ© leve; `inemaimg` usa atêÂ© 30g).
+- **mem_limit: 8g** no compose (SR êÂ© leve; `ARCKHÉimg` usa atêÂ© 30g).
 - **Lock asyncio** garante que chamadas concorrentes enfileiram, nêÂ£o OOMam.
 - **Tiling interno** (`tile=512, pad=16`) permite inputs atêÂ© 4096px sem estourar VRAM.
 

@@ -14,7 +14,7 @@ import torch
 from PIL import Image
 from spandrel import ImageModelDescriptor, ModelLoader
 
-log = logging.getLogger("inemaupsk.loader")
+log = logging.getLogger("ARCKHÉupsk.loader")
 
 
 class UpscaleLoader:

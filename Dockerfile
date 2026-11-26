@@ -1,4 +1,4 @@
-# Same NGC base as inemaimg — arm64-sbsa, CUDA 13, Blackwell sm_120 kernels.
+# Same NGC base as ARCKHÉimg — arm64-sbsa, CUDA 13, Blackwell sm_120 kernels.
 FROM nvcr.io/nvidia/pytorch:26.03-py3
 
 WORKDIR /app

@@ -1,4 +1,4 @@
-"""inemaupsk — single-purpose image upscaling service.
+"""ARCKHÉupsk — single-purpose image upscaling service.
 
 Loads N models lazily (first use), caches them in VRAM. Endpoints:
   GET  /              -> playground UI
@@ -7,7 +7,7 @@ Loads N models lazily (first use), caches them in VRAM. Endpoints:
   POST /upscale       -> {image, model?} -> {image, ...}
   POST /upscale_all   -> {image}         -> {results: [{model, image, elapsed_s}, ...]}
 
-One asyncio lock serializes GPU access (shared GPU with inemaimg, no MPS).
+One asyncio lock serializes GPU access (shared GPU with ARCKHÉimg, no MPS).
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("inemaupsk")
+log = logging.getLogger("ARCKHÉupsk")
 
 import torch  # noqa: E402
 from fastapi import FastAPI, HTTPException  # noqa: E402
@@ -33,8 +33,8 @@ from pydantic import BaseModel, Field  # noqa: E402
 from loaders.upscale import UpscaleLoader  # noqa: E402
 
 MAX_INPUT_SIDE = 4096
-MODELS_DIR = Path(os.environ.get("INEMAUPSK_MODELS_DIR", "/app/models/upscale"))
-DEFAULT_MODEL = os.environ.get("INEMAUPSK_DEFAULT_MODEL", "4x-UltraSharp.pth")
+MODELS_DIR = Path(os.environ.get("ARCKHÉUPSK_MODELS_DIR", "/app/models/upscale"))
+DEFAULT_MODEL = os.environ.get("ARCKHÉUPSK_DEFAULT_MODEL", "4x-UltraSharp.pth")
 WEB_INDEX = Path(__file__).parent / "web" / "index.html"
 
 
@@ -83,7 +83,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="inemaupsk", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="ARCKHÉupsk", version="0.2.0", lifespan=lifespan)
 
 
 class UpscaleRequest(BaseModel):

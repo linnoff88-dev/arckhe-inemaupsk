@@ -1,5 +1,5 @@
 """One-off benchmark: upscale one image with N models, save each output and a
-2x2 side-by-side comparison crop. Run via `docker exec inemaupsk python /app/bench.py`.
+2x2 side-by-side comparison crop. Run via `docker exec ARCKHÉupsk python /app/bench.py`.
 """
 from __future__ import annotations
 
