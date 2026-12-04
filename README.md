@@ -1,4 +1,4 @@
-[![arckhe-inemaupsk — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-inemaupsk/)
+[![arckhe-upsk — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-upsk/)
 
 # arckheupsk
 
