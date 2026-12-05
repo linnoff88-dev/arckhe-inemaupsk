@@ -1,154 +1,35 @@
-<!doctype html>
-<html lang="pt-br">
-<head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-<meta charset="utf-8" />
-<title>ARCKHÉupsk — upscale playground</title>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<style>
-  :root {
-    --bg:#0e1116; --panel:#161b22; --line:#2a313c; --fg:#e6edf3; --mut:#8b949e;
-    --acc:#3fb950; --warn:#f0b000; --err:#f85149;
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-         background:var(--bg); color:var(--fg); line-height:1.4; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex;
-           align-items:center; gap:16px; }
-  header h1 { margin:0; font-size:16px; font-weight:600; }
-  header .meta { color:var(--mut); font-size:12px; }
-  main { display:grid; grid-template-columns: 320px 1fr; gap:0; height:calc(100vh - 53px); }
-  .side { border-right:1px solid var(--line); padding:16px; overflow-y:auto; }
-  .stage { padding:16px 24px; overflow:auto; }
-  .group { margin-bottom:18px; }
-  .group h2 { font-size:11px; text-transform:uppercase; letter-spacing:.08em;
-              color:var(--mut); margin:0 0 8px 0; font-weight:600; }
-  .drop { border:1px dashed var(--line); border-radius:8px; padding:18px; text-align:center;
-          cursor:pointer; background:var(--panel); transition:border-color .15s; }
-  .drop.hover { border-color:var(--acc); }
-  .drop input { display:none; }
-  .drop .thumb { max-width:100%; max-height:160px; border-radius:4px; }
-  .drop .meta { font-size:11px; color:var(--mut); margin-top:6px; }
-  label.row { display:flex; align-items:center; gap:8px; padding:6px 0;
-              cursor:pointer; font-size:13px; }
-  label.row input { accent-color:var(--acc); }
-  button { width:100%; padding:10px 14px; border-radius:6px; border:1px solid var(--line);
-           background:var(--panel); color:var(--fg); font-size:13px; cursor:pointer;
-           font-weight:500; }
-  button.primary { background:var(--acc); border-color:var(--acc); color:#0a0f0c; }
-  button.primary:hover { filter:brightness(1.08); }
-  button.secondary { background:#21262d; }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .stack > * + * { margin-top:8px; }
-  .status { font-size:12px; color:var(--mut); padding:6px 0; min-height:1.2em; }
-  .status.err { color:var(--err); }
-  .status.ok { color:var(--acc); }
-  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px;
-          overflow:hidden; display:flex; flex-direction:column; }
-  .card .head { display:flex; justify-content:space-between; align-items:center;
-                padding:8px 12px; border-bottom:1px solid var(--line); font-size:12px; }
-  .card .head b { font-weight:600; }
-  .card .head .t { color:var(--mut); }
-  .card .body { background:#000; display:flex; align-items:center; justify-content:center;
-                min-height:240px; position:relative; }
-  .card img { display:block; max-width:100%; height:auto; cursor:zoom-in; }
-  .card .actions { padding:8px 12px; display:flex; gap:8px; border-top:1px solid var(--line); }
-  .card .actions a, .card .actions button {
-    flex:1; text-align:center; padding:6px; font-size:12px;
-    text-decoration:none; color:var(--fg); border:1px solid var(--line);
-    border-radius:4px; background:#21262d; cursor:pointer;
-  }
-  .empty { text-align:center; color:var(--mut); padding:60px 20px; font-size:13px; }
-  .loader { display:inline-block; width:14px; height:14px; border:2px solid var(--line);
-            border-top-color:var(--acc); border-radius:50%; animation:spin .8s linear infinite;
-            vertical-align:middle; margin-right:6px; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .lightbox { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none;
-              align-items:center; justify-content:center; z-index:1000; cursor:zoom-out; padding:24px; }
-  .lightbox.open { display:flex; }
-  .lightbox img { max-width:100%; max-height:100%; }
-  .toggle { display:flex; gap:0; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
-  .toggle button { flex:1; border:none; border-radius:0; padding:8px; background:var(--panel);
-                   font-size:12px; }
-  .toggle button.active { background:var(--acc); color:#0a0f0c; font-weight:600; }
-
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body>
-<header>
-  <h1>ARCKHÉupsk</h1>
-  <span class="meta" id="hmeta">…</span>
-</header>
-
-<main>
-  <aside class="side stack">
-    <div class="group">
-      <h2>1. imagem</h2>
-      <label class="drop" id="drop">
-        <input type="file" id="file" accept="image/*" />
-        <div id="dropText">clique ou arraste uma imagem</div>
-        <img class="thumb" id="thumb" hidden />
-        <div class="meta" id="thumbMeta"></div>
-      </label>
-    </div>
-
-    <div class="group">
-      <h2>2. modo</h2>
-      <div class="toggle">
-        <button id="modeOne" class="active">um modelo</button>
-        <button id="modeAll">todos (comparar)</button>
-      </div>
-    </div>
-
-    <div class="group" id="grpModel">
-      <h2>3. modelo</h2>
-      <div id="modelList">carregando…</div>
-    </div>
-
-    <div class="group">
-      <button id="run" class="primary" disabled>upscale</button>
-      <div class="status" id="status"></div>
-    </div>
-  </aside>
-
-  <section class="stage">
-    <div id="empty" class="empty">resultados aparecem aqui</div>
-    <div id="grid" class="grid" hidden></div>
-  </section>
-</main>
-
-<div class="lightbox" id="lb"><img id="lbImg" /></div>
-
-<script>
-const $ = (id) => document.getElementById(id);
+<!doctype html> <html lang="pt-br"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <title>ARCKHÉupsk — upscale playground</title> <meta name="viewport" content="width=device-width,initial-scale=1"> <style>:root{--bg:#0e1116;--panel:#161b22;--line:#2a313c;--fg:#e6edf3;--mut:#8b949e;--acc:#3fb950;--warn:#f0b000;--err:#f85149}*{box-sizing:border-box}body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.4}header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px}header h1{margin:0;font-size:16px;font-weight:600}header .meta{color:var(--mut);font-size:12px}main{display:grid;grid-template-columns:320px 1fr;gap:0;height:calc(100vh - 53px)}.side{border-right:1px solid var(--line);padding:16px;overflow-y:auto}.stage{padding:16px 24px;overflow:auto}.group{margin-bottom:18px}.group h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 8px 0;font-weight:600}.drop{border:1px dashed var(--line);border-radius:8px;padding:18px;text-align:center;cursor:pointer;background:var(--panel);transition:border-color .15s}.drop.hover{border-color:var(--acc)}.drop input{display:none}.drop .thumb{max-width:100%;max-height:160px;border-radius:4px}.drop .meta{font-size:11px;color:var(--mut);margin-top:6px}label.row{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:13px}label.row input{accent-color:var(--acc)}button{width:100%;padding:10px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font-size:13px;cursor:pointer;font-weight:500}button.primary{background:var(--acc);border-color:var(--acc);color:#0a0f0c}button.primary:hover{filter:brightness(1.08)}button.secondary{background:#21262d}button:disabled{opacity:.5;cursor:not-allowed}.stack>*+*{margin-top:8px}.status{font-size:12px;color:var(--mut);padding:6px 0;min-height:1.2em}.status.err{color:var(--err)}.status.ok{color:var(--acc)}.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}.card .head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px}.card .head b{font-weight:600}.card .head .t{color:var(--mut)}.card .body{background:#000;display:flex;align-items:center;justify-content:center;min-height:240px;position:relative}.card img{display:block;max-width:100%;height:auto;cursor:zoom-in}.card .actions{padding:8px 12px;display:flex;gap:8px;border-top:1px solid var(--line)}.card .actions a,.card .actions button{flex:1;text-align:center;padding:6px;font-size:12px;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:4px;background:#21262d;cursor:pointer}.empty{text-align:center;color:var(--mut);padding:60px 20px;font-size:13px}.loader{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px}@keyframes spin{to{transform:rotate(360deg)}}.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:1000;cursor:zoom-out;padding:24px}.lightbox.open{display:flex}.lightbox img{max-width:100%;max-height:100%}.toggle{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}.toggle button{flex:1;border:none;border-radius:0;padding:8px;background:var(--panel);font-size:12px}.toggle button.active{background:var(--acc);color:#0a0f0c;font-weight:600}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <header> <h1>ARCKHÉupsk</h1> <span class="meta" id="hmeta">…</span> </header> <main> <aside class="side stack"> <div class="group"> <h2>1. imagem</h2> <label class="drop" id="drop"> <input type="file" id="file" accept="image/*"> <div id="dropText">clique ou arraste uma imagem</div> <img class="thumb" id="thumb" hidden> <div class="meta" id="thumbMeta"></div> </label> </div> <div class="group"> <h2>2. modo</h2> <div class="toggle"> <button id="modeOne" class="active">um modelo</button> <button id="modeAll">todos (comparar)</button> </div> </div> <div class="group" id="grpModel"> <h2>3. modelo</h2> <div id="modelList">carregando…</div> </div> <div class="group"> <button id="run" class="primary" disabled="disabled">upscale</button> <div class="status" id="status"></div> </div> </aside> <section class="stage"> <div id="empty" class="empty">resultados aparecem aqui</div> <div id="grid" class="grid" hidden></div> </section> </main> <div class="lightbox" id="lb"><img id="lbImg"></div> <script> const $ = (id) => document.getElementById(id);
 let imageB64 = null;
 let imageName = "image";
 let mode = "one";
@@ -286,7 +167,45 @@ function addCard(d) {
 }
 $("lb").onclick = () => $("lb").classList.remove("open");
 
-init();
-</script>
-</body>
-</html>
+init(); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 
